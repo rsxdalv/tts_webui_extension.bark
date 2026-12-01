@@ -14,7 +14,7 @@ from .generation_settings import (
     LongPromptHistorySettings,
 )
 
-from tts_webui.history_tab.save_to_favorites import save_to_favorites
+from .history_compat import save_to_favorites
 
 from tts_webui.utils.save_json_result import save_json_result
 from tts_webui.utils.get_dict_props import get_dict_props

@@ -2,7 +2,7 @@ import os
 import datetime
 
 from .get_hash_memoized import get_hash_memoized
-from tts_webui.history_tab.generate_relative_date import generate_relative_date
+from ..history_compat import generate_relative_date
 
 
 def get_npz_files_voices(directory: str = "voices"):
