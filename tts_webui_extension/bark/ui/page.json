@@ -1,0 +1,1301 @@
+{
+  "schema": 1,
+  "id": "bark-tts",
+  "title": "Bark",
+  "state": {
+    "seed": 0,
+    "use_random_seed": true,
+    "burn_in_prompt": "",
+    "text": "",
+    "text_temp": 0.7,
+    "waveform_temp": 0.7,
+    "long_prompt_radio": "Short prompt (<15s)",
+    "long_prompt_history_radio": "Use old generation as history",
+    "history_prompt": "",
+    "history_prompt_semantic": "",
+    "max_length": 15,
+    "tab": "generate",
+    "refresh": 0,
+    "voice_language": "English",
+    "voice_speaker": "0",
+    "voice_v2": true,
+    "npz_audio": null,
+    "voices_audio": null,
+    "vg_tokenizer": "quantifier_hubert_base_ls960.pth @ GitMylo/bark-voice-cloning",
+    "vg_use_gpu": true,
+    "vg_audio": {
+      "__type": "local_cache_file",
+      "path": "https://www.mfiles.co.uk/mp3-downloads/gs-cd-track2.mp3"
+    },
+    "vg_filename": "",
+    "vg_preview": null,
+    "text_use_gpu": false,
+    "text_use_small": false,
+    "coarse_use_gpu": false,
+    "coarse_use_small": false,
+    "fine_use_gpu": false,
+    "fine_use_small": false,
+    "codec_use_gpu": false,
+    "settings_note": "Changes will be automatically saved"
+  },
+  "history": "bark-tts",
+  "data": {
+    "npz": {
+      "source": "ext:npz_list",
+      "deps": [
+        "refresh"
+      ]
+    },
+    "voices": {
+      "source": "ext:voices",
+      "deps": [
+        "refresh"
+      ]
+    }
+  },
+  "calls": {
+    "ext": [
+      "encodec",
+      "generate",
+      "get_config",
+      "npz_list",
+      "save_config",
+      "save_voice",
+      "tokenizer_load",
+      "voice_generate",
+      "voices"
+    ],
+    "host": [
+      "state.patch"
+    ],
+    "logic": []
+  },
+  "root": {
+    "type": "div",
+    "children": [
+      {
+        "type": "div",
+        "props": {
+          "className": "flex w-full flex-col gap-y-2 p-4"
+        },
+        "children": [
+          {
+            "type": "Tabs",
+            "props": {
+              "bind": "tab"
+            },
+            "children": [
+              {
+                "type": "Tab",
+                "props": {
+                  "id": "generate",
+                  "label": "Generate"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-y-2"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex flex-row gap-x-2"
+                        },
+                        "children": [
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "flex min-w-0 flex-1 flex-col gap-y-2"
+                            },
+                            "children": [
+                              {
+                                "type": "div",
+                                "props": {
+                                  "className": "flex flex-col gap-y-2"
+                                },
+                                "children": [
+                                  {
+                                    "type": "Select",
+                                    "props": {
+                                      "bind": "history_prompt_semantic",
+                                      "label": "History Prompt Semantic",
+                                      "options": "$data.npz ?? []"
+                                    }
+                                  },
+                                  {
+                                    "type": "Show",
+                                    "props": {
+                                      "when": "history_prompt_semantic"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "p",
+                                        "props": {
+                                          "className": "break-all text-xs text-muted-foreground"
+                                        },
+                                        "children": [
+                                          "{{history_prompt_semantic}}"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "div",
+                                    "props": {
+                                      "className": "flex flex-row gap-x-2"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "icon": "refresh-cw",
+                                          "title": "Refresh the list",
+                                          "onClick": {
+                                            "call": "host:state.patch",
+                                            "args": {
+                                              "refresh": "refresh + 1"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "icon": "x",
+                                          "title": "No prompt",
+                                          "onClick": {
+                                            "call": "host:state.patch",
+                                            "args": {
+                                              "history_prompt_semantic": "''"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "icon": "play",
+                                          "disabled": "!history_prompt_semantic",
+                                          "onClick": {
+                                            "call": "ext:encodec",
+                                            "args": {
+                                              "npz_file": "history_prompt_semantic"
+                                            },
+                                            "then": [
+                                              {
+                                                "call": "host:state.patch",
+                                                "args": {
+                                                  "npz_audio": "result"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "children": [
+                                          "Play as Audio"
+                                        ]
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "icon": "save",
+                                          "disabled": "!history_prompt_semantic",
+                                          "onClick": {
+                                            "call": "ext:save_voice",
+                                            "args": {
+                                              "npz": "history_prompt_semantic"
+                                            }
+                                          }
+                                        },
+                                        "children": [
+                                          "Save to Voices"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "div",
+                                "props": {
+                                  "className": "flex flex-col gap-y-2"
+                                },
+                                "children": [
+                                  {
+                                    "type": "Select",
+                                    "props": {
+                                      "bind": "history_prompt",
+                                      "label": "History Prompt",
+                                      "options": "$data.npz ?? []"
+                                    }
+                                  },
+                                  {
+                                    "type": "Show",
+                                    "props": {
+                                      "when": "history_prompt"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "p",
+                                        "props": {
+                                          "className": "break-all text-xs text-muted-foreground"
+                                        },
+                                        "children": [
+                                          "{{history_prompt}}"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "div",
+                                    "props": {
+                                      "className": "flex flex-row gap-x-2"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "icon": "refresh-cw",
+                                          "title": "Refresh the list",
+                                          "onClick": {
+                                            "call": "host:state.patch",
+                                            "args": {
+                                              "refresh": "refresh + 1"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "icon": "x",
+                                          "title": "No prompt",
+                                          "onClick": {
+                                            "call": "host:state.patch",
+                                            "args": {
+                                              "history_prompt": "''"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "icon": "play",
+                                          "disabled": "!history_prompt",
+                                          "onClick": {
+                                            "call": "ext:encodec",
+                                            "args": {
+                                              "npz_file": "history_prompt"
+                                            },
+                                            "then": [
+                                              {
+                                                "call": "host:state.patch",
+                                                "args": {
+                                                  "npz_audio": "result"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "children": [
+                                          "Play as Audio"
+                                        ]
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "icon": "save",
+                                          "disabled": "!history_prompt",
+                                          "onClick": {
+                                            "call": "ext:save_voice",
+                                            "args": {
+                                              "npz": "history_prompt"
+                                            }
+                                          }
+                                        },
+                                        "children": [
+                                          "Save to Voices"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "Show",
+                                "props": {
+                                  "when": "npz_audio"
+                                },
+                                "children": [
+                                  {
+                                    "type": "AudioOutput",
+                                    "props": {
+                                      "value": "npz_audio",
+                                      "label": "Voice preview"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "div",
+                                "props": {
+                                  "className": "cell flex flex-col gap-4"
+                                },
+                                "children": [
+                                  {
+                                    "type": "h3",
+                                    "props": {
+                                      "className": "text-sm"
+                                    },
+                                    "children": [
+                                      "Voice:"
+                                    ]
+                                  },
+                                  {
+                                    "type": "Radio",
+                                    "props": {
+                                      "bind": "voice_language",
+                                      "label": "Language",
+                                      "options": [
+                                        "English",
+                                        "German",
+                                        "Spanish",
+                                        "French",
+                                        "Hindi",
+                                        "Italian",
+                                        "Japanese",
+                                        "Korean",
+                                        "Polish",
+                                        "Portuguese",
+                                        "Russian",
+                                        "Turkish",
+                                        "Chinese"
+                                      ],
+                                      "onChange": {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "history_prompt": "(voice_v2 ? 'v2/' : '') + (voice_language == 'Chinese' ? 'zh' : voice_language == 'Turkish' ? 'tr' : voice_language == 'Russian' ? 'ru' : voice_language == 'Portuguese' ? 'pt' : voice_language == 'Polish' ? 'pl' : voice_language == 'Korean' ? 'ko' : voice_language == 'Japanese' ? 'ja' : voice_language == 'Italian' ? 'it' : voice_language == 'Hindi' ? 'hi' : voice_language == 'French' ? 'fr' : voice_language == 'Spanish' ? 'es' : voice_language == 'German' ? 'de' : voice_language == 'English' ? 'en' : 'en') + '_speaker_' + voice_speaker"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Separator"
+                                  },
+                                  {
+                                    "type": "Radio",
+                                    "props": {
+                                      "bind": "voice_speaker",
+                                      "label": "Speaker ID",
+                                      "options": [
+                                        "0",
+                                        "1",
+                                        "2",
+                                        "3",
+                                        "4",
+                                        "5",
+                                        "6",
+                                        "7",
+                                        "8",
+                                        "9"
+                                      ],
+                                      "onChange": {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "history_prompt": "(voice_v2 ? 'v2/' : '') + (voice_language == 'Chinese' ? 'zh' : voice_language == 'Turkish' ? 'tr' : voice_language == 'Russian' ? 'ru' : voice_language == 'Portuguese' ? 'pt' : voice_language == 'Polish' ? 'pl' : voice_language == 'Korean' ? 'ko' : voice_language == 'Japanese' ? 'ja' : voice_language == 'Italian' ? 'it' : voice_language == 'Hindi' ? 'hi' : voice_language == 'French' ? 'fr' : voice_language == 'Spanish' ? 'es' : voice_language == 'German' ? 'de' : voice_language == 'English' ? 'en' : 'en') + '_speaker_' + voice_speaker"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Separator"
+                                  },
+                                  {
+                                    "type": "Toggle",
+                                    "props": {
+                                      "bind": "voice_v2",
+                                      "label": "Use V2",
+                                      "onChange": {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "history_prompt": "(voice_v2 ? 'v2/' : '') + (voice_language == 'Chinese' ? 'zh' : voice_language == 'Turkish' ? 'tr' : voice_language == 'Russian' ? 'ru' : voice_language == 'Portuguese' ? 'pt' : voice_language == 'Polish' ? 'pl' : voice_language == 'Korean' ? 'ko' : voice_language == 'Japanese' ? 'ja' : voice_language == 'Italian' ? 'it' : voice_language == 'Hindi' ? 'hi' : voice_language == 'French' ? 'fr' : voice_language == 'Spanish' ? 'es' : voice_language == 'German' ? 'de' : voice_language == 'English' ? 'en' : 'en') + '_speaker_' + voice_speaker"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "flex min-w-0 flex-1 flex-col gap-y-2"
+                            },
+                            "children": [
+                              {
+                                "type": "div",
+                                "props": {
+                                  "className": "grid grid-cols-1 gap-4"
+                                },
+                                "children": [
+                                  {
+                                    "type": "Radio",
+                                    "props": {
+                                      "bind": "long_prompt_radio",
+                                      "label": "Prompt type",
+                                      "options": [
+                                        "Short prompt (<15s)",
+                                        "Split prompt by lines"
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "Radio",
+                                    "props": {
+                                      "bind": "long_prompt_history_radio",
+                                      "label": "For each subsequent generation",
+                                      "options": [
+                                        "Use old generation as history",
+                                        "or Use history prompt setting",
+                                        "or Clear history"
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "div",
+                                "props": {
+                                  "className": "cell grid grid-cols-3 items-end gap-2"
+                                },
+                                "children": [
+                                  {
+                                    "type": "Slider",
+                                    "props": {
+                                      "bind": "text_temp",
+                                      "label": "Text temperature",
+                                      "min": 0,
+                                      "max": 1.2,
+                                      "step": 0.01,
+                                      "decimals": 2,
+                                      "orientation": "vertical",
+                                      "className": "h-40"
+                                    }
+                                  },
+                                  {
+                                    "type": "Slider",
+                                    "props": {
+                                      "bind": "waveform_temp",
+                                      "label": "Waveform temperature",
+                                      "min": 0,
+                                      "max": 1.2,
+                                      "step": 0.01,
+                                      "decimals": 2,
+                                      "orientation": "vertical",
+                                      "className": "h-40"
+                                    }
+                                  },
+                                  {
+                                    "type": "Slider",
+                                    "props": {
+                                      "bind": "max_length",
+                                      "label": "Max length (s)",
+                                      "min": 0.1,
+                                      "max": 18,
+                                      "step": 0.1,
+                                      "decimals": 1,
+                                      "orientation": "vertical",
+                                      "className": "h-40"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "SeedInput",
+                                "props": {
+                                  "bind": "seed",
+                                  "randomBind": "use_random_seed"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TextArea",
+                        "props": {
+                          "bind": "burn_in_prompt",
+                          "label": "Burn In Prompt (Optional)",
+                          "rows": 3
+                        }
+                      },
+                      {
+                        "type": "TextArea",
+                        "props": {
+                          "bind": "text",
+                          "label": "Prompt",
+                          "rows": 6
+                        }
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex flex-row gap-4"
+                        },
+                        "children": [
+                          {
+                            "type": "AudioOutput",
+                            "props": {
+                              "label": "Bark Output"
+                            }
+                          },
+                          {
+                            "type": "HyperParameters"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "History",
+                        "props": {
+                          "filter": [
+                            "sendToBark",
+                            "sendToBarkVoiceGeneration"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Tab",
+                "props": {
+                  "id": "voice",
+                  "label": "Voice Generation"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex gap-x-4"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex w-1/2 flex-col gap-y-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Select",
+                            "props": {
+                              "bind": "vg_tokenizer",
+                              "label": "Tokenizer",
+                              "options": [
+                                "quantifier_hubert_base_ls960.pth @ GitMylo/bark-voice-cloning",
+                                "quantifier_hubert_base_ls960_14.pth @ GitMylo/bark-voice-cloning",
+                                "quantifier_V1_hubert_base_ls960_23.pth @ GitMylo/bark-voice-cloning",
+                                "polish-HuBERT-quantizer_8_epoch.pth @ Hobis/bark-voice-cloning-polish-HuBERT-quantizer",
+                                "german-HuBERT-quantizer_14_epoch.pth @ CountFloyd/bark-voice-cloning-german-HuBERT-quantizer",
+                                "es_tokenizer.pth @ Lancer1408/bark-es-tokenizer",
+                                "portuguese-HuBERT-quantizer_24_epoch.pth @ MadVoyager/bark-voice-cloning-portuguese-HuBERT-quantizer"
+                              ],
+                              "onChange": {
+                                "call": "ext:tokenizer_load",
+                                "args": {
+                                  "tokenizer": "vg_tokenizer",
+                                  "use_gpu": "vg_use_gpu"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "Toggle",
+                            "props": {
+                              "bind": "vg_use_gpu",
+                              "label": "Use GPU"
+                            }
+                          },
+                          {
+                            "type": "FileInput",
+                            "props": {
+                              "bind": "vg_audio",
+                              "label": "Audio"
+                            }
+                          },
+                          {
+                            "type": "Button",
+                            "props": {
+                              "onClick": {
+                                "call": "ext:voice_generate",
+                                "args": {
+                                  "audio": "vg_audio",
+                                  "use_gpu": "vg_use_gpu"
+                                },
+                                "then": [
+                                  {
+                                    "call": "host:state.patch",
+                                    "args": {
+                                      "vg_filename": "result.filename",
+                                      "vg_preview": "result.preview"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              "Generate Bark Voice"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex w-1/2 flex-col gap-y-4"
+                        },
+                        "children": [
+                          {
+                            "type": "p",
+                            "props": {
+                              "className": "text-sm"
+                            },
+                            "children": [
+                              "Result voice file name (read only):"
+                            ]
+                          },
+                          {
+                            "type": "p",
+                            "props": {
+                              "className": "cell min-h-10 break-all text-sm"
+                            },
+                            "children": [
+                              "{{vg_filename}}"
+                            ]
+                          },
+                          {
+                            "type": "AudioOutput",
+                            "props": {
+                              "value": "vg_preview",
+                              "label": "Encodec audio preview"
+                            }
+                          },
+                          {
+                            "type": "Show",
+                            "props": {
+                              "when": "vg_filename"
+                            },
+                            "children": [
+                              {
+                                "type": "Button",
+                                "props": {
+                                  "variant": "secondary",
+                                  "icon": "send-horizontal",
+                                  "onClick": {
+                                    "call": "host:state.patch",
+                                    "args": {
+                                      "history_prompt": "vg_filename",
+                                      "history_prompt_semantic": "vg_filename",
+                                      "tab": "'generate'"
+                                    }
+                                  }
+                                },
+                                "children": [
+                                  "Use as voice"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Tab",
+                "props": {
+                  "id": "voices",
+                  "label": "Voices"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-y-4"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Button",
+                            "props": {
+                              "variant": "ghost",
+                              "icon": "refresh-cw",
+                              "title": "Refresh the list",
+                              "onClick": {
+                                "call": "host:state.patch",
+                                "args": {
+                                  "refresh": "refresh + 1"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "Show",
+                            "props": {
+                              "when": "voices_audio"
+                            },
+                            "children": [
+                              {
+                                "type": "AudioOutput",
+                                "props": {
+                                  "value": "voices_audio",
+                                  "label": "Voice preview"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "Show",
+                        "props": {
+                          "when": "len($data.voices ?? []) == 0"
+                        },
+                        "children": [
+                          {
+                            "type": "p",
+                            "props": {
+                              "className": "text-sm text-muted-foreground"
+                            },
+                            "children": [
+                              "No voices saved yet. \"Save to Voices\" on the Generate tab puts one here."
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+                        },
+                        "children": [
+                          {
+                            "type": "For",
+                            "props": {
+                              "each": "$data.voices ?? []",
+                              "as": "voice"
+                            },
+                            "children": [
+                              {
+                                "type": "div",
+                                "props": {
+                                  "className": "cell flex flex-col gap-y-2"
+                                },
+                                "children": [
+                                  {
+                                    "type": "p",
+                                    "props": {
+                                      "className": "break-all text-lg"
+                                    },
+                                    "children": [
+                                      "{{voice.filename}}"
+                                    ]
+                                  },
+                                  {
+                                    "type": "Show",
+                                    "props": {
+                                      "when": "voice.prompt"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "p",
+                                        "props": {
+                                          "className": "line-clamp-3 text-xs text-muted-foreground"
+                                        },
+                                        "children": [
+                                          "{{voice.prompt}}"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "Show",
+                                    "props": {
+                                      "when": "voice.date"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "p",
+                                        "props": {
+                                          "className": "text-xs text-muted-foreground"
+                                        },
+                                        "children": [
+                                          "{{voice.date}}"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "div",
+                                    "props": {
+                                      "className": "flex w-full justify-between"
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "icon": "circle-play",
+                                          "onClick": {
+                                            "call": "ext:encodec",
+                                            "args": {
+                                              "npz_file": "voice.filename"
+                                            },
+                                            "then": [
+                                              {
+                                                "call": "host:state.patch",
+                                                "args": {
+                                                  "voices_audio": "result"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "children": [
+                                          "Listen"
+                                        ]
+                                      },
+                                      {
+                                        "type": "Button",
+                                        "props": {
+                                          "variant": "secondary",
+                                          "icon": "send-horizontal",
+                                          "onClick": {
+                                            "call": "host:state.patch",
+                                            "args": {
+                                              "history_prompt": "voice.filename",
+                                              "history_prompt_semantic": "voice.filename",
+                                              "tab": "'generate'"
+                                            }
+                                          }
+                                        },
+                                        "children": [
+                                          "Run"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Tab",
+                "props": {
+                  "id": "settings",
+                  "label": "Settings"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "mt-3 flex gap-4"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex w-3/4 flex-col gap-4 p-4"
+                        },
+                        "children": [
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "cell flex items-center gap-2"
+                            },
+                            "children": [
+                              {
+                                "type": "p",
+                                "props": {
+                                  "className": "text-md mr-auto"
+                                },
+                                "children": [
+                                  "Text generation:"
+                                ]
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "text_use_gpu",
+                                  "label": "Use GPU",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "text_use_small",
+                                  "label": "Use small model",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "cell flex items-center gap-2"
+                            },
+                            "children": [
+                              {
+                                "type": "p",
+                                "props": {
+                                  "className": "text-md mr-auto"
+                                },
+                                "children": [
+                                  "Coarse-to-fine inference:"
+                                ]
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "coarse_use_gpu",
+                                  "label": "Use GPU",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "coarse_use_small",
+                                  "label": "Use small model",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "cell flex items-center gap-2"
+                            },
+                            "children": [
+                              {
+                                "type": "p",
+                                "props": {
+                                  "className": "text-md mr-auto"
+                                },
+                                "children": [
+                                  "Fine-tuning:"
+                                ]
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "fine_use_gpu",
+                                  "label": "Use GPU",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "fine_use_small",
+                                  "label": "Use small model",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "cell flex items-center gap-2"
+                            },
+                            "children": [
+                              {
+                                "type": "p",
+                                "props": {
+                                  "className": "text-md mr-auto"
+                                },
+                                "children": [
+                                  "Codec:"
+                                ]
+                              },
+                              {
+                                "type": "Toggle",
+                                "props": {
+                                  "bind": "codec_use_gpu",
+                                  "label": "Use GPU",
+                                  "onChange": {
+                                    "call": "ext:save_config",
+                                    "args": {
+                                      "text_use_gpu": "text_use_gpu",
+                                      "text_use_small": "text_use_small",
+                                      "coarse_use_gpu": "coarse_use_gpu",
+                                      "coarse_use_small": "coarse_use_small",
+                                      "fine_use_gpu": "fine_use_gpu",
+                                      "fine_use_small": "fine_use_small",
+                                      "codec_use_gpu": "codec_use_gpu"
+                                    },
+                                    "then": [
+                                      {
+                                        "call": "host:state.patch",
+                                        "args": {
+                                          "settings_note": "result"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Button",
+                            "props": {
+                              "variant": "secondary",
+                              "icon": "refresh-cw",
+                              "onClick": {
+                                "call": "ext:get_config",
+                                "args": {},
+                                "then": [
+                                  {
+                                    "call": "host:state.patch",
+                                    "args": {
+                                      "text_use_gpu": "result.text_use_gpu",
+                                      "text_use_small": "result.text_use_small",
+                                      "coarse_use_gpu": "result.coarse_use_gpu",
+                                      "coarse_use_small": "result.coarse_use_small",
+                                      "fine_use_gpu": "result.fine_use_gpu",
+                                      "fine_use_small": "result.fine_use_small",
+                                      "codec_use_gpu": "result.codec_use_gpu"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              "Load the saved settings"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "flex w-1/2 flex-col gap-y-4"
+                        },
+                        "children": [
+                          {
+                            "type": "ul",
+                            "props": {
+                              "className": "list-inside list-disc text-sm"
+                            },
+                            "children": [
+                              {
+                                "type": "li",
+                                "children": [
+                                  "10 GB of VRAM or more: use the large models."
+                                ]
+                              },
+                              {
+                                "type": "li",
+                                "children": [
+                                  "Under 10 GB: use the small models."
+                                ]
+                              },
+                              {
+                                "type": "li",
+                                "children": [
+                                  "Under 4 GB: use CPU offloading (requires a restart)."
+                                ]
+                              },
+                              {
+                                "type": "li",
+                                "children": [
+                                  "Under 2 GB: use CPU offloading and only the small models."
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "ul",
+                            "props": {
+                              "className": "list-inside list-disc text-sm"
+                            },
+                            "children": [
+                              {
+                                "type": "li",
+                                "children": [
+                                  "Text generation and coarse-to-fine are of similar importance."
+                                ]
+                              },
+                              {
+                                "type": "li",
+                                "children": [
+                                  "Small models might not have a perceptible difference."
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "div",
+                            "props": {
+                              "className": "cell h-20 overflow-y-scroll text-xs"
+                            },
+                            "children": [
+                              "{{settings_note}}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
