@@ -1,5 +1,6 @@
 import os
 from .bark_config import get_bark_config, get_bark_config_value
+from .safetensors_patch import apply_safetensors_patches
 
 def bark_load_models_direct_api(
     text_use_gpu,
@@ -14,6 +15,8 @@ def bark_load_models_direct_api(
 ):
     from bark.generation import load_model, load_codec_model
     from .model_loader.loader import load_models_into_bark
+
+    apply_safetensors_patches()
 
     c = get_bark_config()
     print("Loading Bark models...")
@@ -66,6 +69,8 @@ class BarkModelManager:
     def reload_models(self, model_name=None):
         from bark.generation import preload_models, load_codec_model
         from .model_loader.loader import load_models_into_bark
+
+        apply_safetensors_patches()
 
         self.models_loaded = True
         self.current_model_name = model_name

@@ -18,3 +18,7 @@ ENV/
 .idea/
 *.swp
 *.swo
+
+# Converted weights are never committed (scripts/convert_to_safetensors.py output)
+safetensors_out/
+*.safetensors

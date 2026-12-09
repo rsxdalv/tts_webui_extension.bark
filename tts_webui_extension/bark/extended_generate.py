@@ -2,6 +2,9 @@ from typing import Dict, Optional, Union
 
 from bark import text_to_semantic, semantic_to_waveform
 from bark.generation import SEMANTIC_RATE_HZ
+from .safetensors_patch import apply_safetensors_patches
+
+apply_safetensors_patches()  # lazy model loading inside bark.generate_* goes through the patched loader
 
 
 def custom_generate_audio(

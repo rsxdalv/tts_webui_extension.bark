@@ -16,6 +16,8 @@ classifiers = [
 ]
 dependencies = [
     "tts-webui.bark",
+    "safetensors",
+    "huggingface_hub",
     "tts_webui_extension.vocos",
     "tts_webui_extension.bark_voice_clone @ git+https://github.com/rsxdalv/tts_webui_extension.bark_voice_clone.git@main",
 ]

@@ -4,9 +4,12 @@ from .voices.voices_tab import voices_tab
 from .settings_tab_bark import settings_tab_bark
 from .vocos_tab_bark import vocos_tab_bark
 from tts_webui.utils.torch_load_patch import apply_torch_load_patch
+from .safetensors_patch import apply_safetensors_patches
 
 
 def ui():
+    # Prefer safetensors for the Bark models and the voice-cloning quantizer (falls back to the pickles).
+    apply_safetensors_patches()
     with gr.Tabs():
         with gr.Tab("Generation"):
             bark_ui()
