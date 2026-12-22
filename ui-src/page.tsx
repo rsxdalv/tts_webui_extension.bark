@@ -38,6 +38,9 @@ const tokenizers = [
   "german-HuBERT-quantizer_14_epoch.pth @ CountFloyd/bark-voice-cloning-german-HuBERT-quantizer",
   "es_tokenizer.pth @ Lancer1408/bark-es-tokenizer",
   "portuguese-HuBERT-quantizer_24_epoch.pth @ MadVoyager/bark-voice-cloning-portuguese-HuBERT-quantizer",
+  "turkish_model_epoch_14.pth @ egeadam/bark-voice-cloning-turkish-HuBERT-quantizer",
+  "japanese-HuBERT-quantizer_24_epoch.pth @ junwchina/bark-voice-cloning-japanese-HuBERT-quantizer",
+  "it_tokenizer.pth @ gpwr/bark-it-tokenizer",
 ];
 
 // The settings the Settings tab saves, in the order the route takes them.
